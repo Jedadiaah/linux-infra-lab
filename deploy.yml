@@ -1,0 +1,37 @@
+---
+- name: Deploy and configure web infrastructure
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Ensure required packages are installed
+      apt:
+        name:
+          - nginx
+          - curl
+          - git
+        state: present
+        update_cache: yes
+
+    - name: Copy NGINX reverse proxy configuration
+      copy:
+        src: ./nginx-proxy.conf
+        dest: /etc/nginx/sites-available/default
+        mode: '0644'
+      notify: Reload NGINX
+
+    - name: Ensure NGINX service is running and enabled
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Run backup and health check script
+      become: no
+      command: /home/jedadiah/infra-lab/backup_and_check.sh
+
+  handlers:
+    - name: Reload NGINX
+      service:
+        name: nginx
+        state: reloaded
