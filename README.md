@@ -20,8 +20,7 @@
 
 ## Быстрый запуск
 
-
-.
-:
-;
-bash docker compose up -d ansible-playbook -i hosts.ini deploy.yml    
+```bash
+docker compose up -d
+ansible-playbook -i hosts.ini deploy.yml
+```
